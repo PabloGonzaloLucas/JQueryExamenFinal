@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="/js/color-modes.js"></script>
+    <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+    <meta name="theme-color" content="#712cf9" />
+    <link href="./css/navbar-fixed.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">CRUD</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" aria-current="page" href="homePersonajes.html">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="crearPersonaje.html">Nuevo personaje</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="actualizarPersonaje.html">Modificar personaje</a>
+        </li>
+         <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Series
+                </a>
+                <ul class="dropdown-menu" id="listaSeries">
+                </ul>
+              </li>
+      </ul>
+   
+    </div>
+  </div>
+</nav>
+
+<div class="container-md" id="formPersonaje">
+    <form>
+        <div class="d-flex align-items-center justify-content-center p-4 my-5 text-black rounded shadow-sm">
+            
+            <div class="lh-1">
+                <h1 class="mb-0 text-info lh-1">Crear Personaje</h1>
+            </div>
+        </div>
+        <div class="my-3 p-3 bg-body rounded shadow-sm" id="contenedordoctores">
+
+            <div class="d-flex justify-content-between text-body-secondary pt-3 border-bottom pb-3">
+                    <div class="w-100">
+                        <strong class="d-block text-gray-dark">Nombre</strong>
+                        <input type="text" id="cajaNombre" class="form-control bg-light w-100 text-black">
+                    </div>
+            </div>
+            
+             <div class="d-flex justify-content-between text-body-secondary pt-3 border-bottom pb-3">
+                    <div class="w-100">
+                        <strong class="d-block text-gray-dark">Imagen</strong>
+                        <input type="text" id="cajaImagen" class="form-control bg-light w-100 text-black">
+                    </div>
+            </div>
+
+             <div class="d-flex justify-content-between text-body-secondary pt-3 border-bottom pb-3">
+                    <div class="w-100">
+                        <strong class="d-block text-gray-dark">Serie</strong>
+                        <select id="cajaSelectSeries" class="form-select bg-light w-100 text-black"></select>
+                    </div>
+            </div>
+
+             
+
+            <button class="btn btn-primary mt-2" id="botoncrear">Crear</button>
+        </div>
+    </form>
+</div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="js/jquery-3.7.1.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    <script>
+        let url = "https://apiseriespersonajes.azurewebsites.net/"
+        $(document).ready(function(){
+            cargarSeries()
+            loadSelectSeries()
+            $("#botoncrear").click(function(event){
+                event.preventDefault()
+                var request = "api/Personajes"
+                var nombre = $("#cajaNombre").val()
+                var imagen = $("#cajaImagen").val()
+                var serie = parseInt($("#cajaSelectSeries").val())
+    
+                console.log(serie)
+                var data = new Object();
+                data.idPersonaje = 0
+                data.nombre = nombre
+                data.imagen = imagen
+                data.idSerie= serie
+                var dataJSON = JSON.stringify(data)
+                console.log(data)
+    
+                $.ajax({
+                    url: url+request,
+                    method: "POST",
+                    contentType: "application/json",
+                    data: dataJSON,
+                    success: function(){
+                        console.log("creado")
+                        window.location.href = "personajes.html?idSerie="+serie
+                    }
+                })
+            })
+        })
+        
+
+        function cargarSeries(){
+            let request = "api/Series"
+            $.ajax({
+                url: url+request,
+                method: "GET",
+                dataType: "json",
+                success: function(data){
+                  $.each(data, function(index, serie){
+                      console.log(data)
+                      var opcion = $("<option>", {value: serie.idSerie, text: serie.nombre})
+                      var serie = "<li><a class='dropdown-item' href='serie.html?idSerie="+ serie.idSerie + "'>" + serie.nombre + "</a></li>"
+                      $("#listaSeries").append(serie)
+                  })
+                    
+                }
+            })
+        }
+
+        function loadSelectSeries(){
+            let request = "api/Series"
+            $.ajax({
+                url: url+request,
+                method: "GET",
+                dataType: "json",
+                success: function(data){
+                  $.each(data, function(index, serie){
+                      console.log(data)
+                      var opcion = $("<option>", {value: serie.idSerie, text: serie.nombre, dataId:serie.idSerie})
+                     // var serie = "<li><a class='dropdown-item' href='serie.html?idSerie="+ serie.idSerie + "'>" + serie.nombre + "</a></li>"
+                      $("#cajaSelectSeries").append(opcion)
+                  })
+                    
+                }
+            })
+        }
+    </script>
+
+</body>
+</html>
